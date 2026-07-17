@@ -1177,8 +1177,12 @@ function compileNode(node: ElementNode, ctx: CompileContext): BlockNode {
         };
       }
 
-      // A registered block renders its real WordPress save markup.
-      const rendered = ctx.renderBlock?.(name, attrs);
+      // A registered block renders its real WordPress save markup — but only
+      // when childless: element children always compile to inner blocks
+      // (container blocks like wolf-blocks/feature-grid render inner block
+      // output via $content in render.php).
+      const rendered =
+        node.children.length === 0 ? ctx.renderBlock?.(name, attrs) : undefined;
 
       if (rendered !== undefined) {
         return {
