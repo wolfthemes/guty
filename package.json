@@ -1,5 +1,5 @@
 {
-  "name": "guty",
+  "name": "@csag/guty",
   "version": "0.1.0",
   "description": "Compile simple TSX-like Gutenberg structures into WordPress block markup.",
   "type": "module",
