@@ -2,8 +2,8 @@
 
 Minimal TypeScript CLI that compiles a narrow TSX-like Gutenberg structure into WordPress block markup.
 
-> [!WARNING]
-> Guty is in active development and is not production ready. APIs, output, and supported blocks may change without notice. Use at your own risk.
+> [!NOTE]
+> Guty is usable but still evolving. APIs, output, and supported blocks may change without notice.
 
 ## Commands
 
@@ -42,22 +42,21 @@ node build/cli.js watch examples --out dist
 Supported elements:
 
 - `Page`
-- `Section`
-- `Container`
-- `Columns`
-- `Column`
-- `Heading`
-- `Paragraph`
+- `Section`, `Container`, `Main` (group wrappers)
+- `Columns`, `Column`
+- `Heading`, `Paragraph`
 - `Pattern`
-- `Header`
+- `Header`, `Footer`, `TemplatePart`
 - `SiteLogo`
-- `Navigation`
-- `NavigationLink`
-- `Button`
-- `List`
-- `ListItem`
+- `Navigation`, `NavigationLink`
+- `Button`, `Buttons`
+- `List`, `ListItem`
 - `Link` (inline, child of `ListItem` only)
-- `Footer`
+- `Cover`, `Image`, `Spacer`
+- `Details`, `Html`, `Shortcode`
+- `Query`, `PostTemplate`, `QueryPagination`, `QueryPaginationPrevious`,
+  `QueryPaginationNext`, `QueryNoResults`, `QueryTitle`
+- `PostTitle`, `PostDate`, `PostContent`, `PostFeaturedImage`, `PostExcerpt`
 - `Block` (generic escape hatch for any registered block)
 
 Example input:
@@ -93,6 +92,11 @@ compiles to:
 ```tsx
 <Header slug="header" />
 ```
+
+`Main` is the same group sugar as `Section`/`Container`, wrapped in a `<main>`
+tag instead. `TemplatePart` is the general form behind `Header`/`Footer` for
+any non-standard area: `slug` (required), plus `tagName`, `area`, and
+`theme`.
 
 `Section` and `Container` accept the shared group props `className`, `align`
 (`"wide"` | `"full"`), `backgroundColor`, `textColor`, and `layout` (passed
@@ -144,6 +148,42 @@ close the HTML comment) — this is expected and round-trips on parse.
 ```tsx
 <Footer slug="footer" />
 ```
+
+`Buttons` maps to `core/buttons`, a group wrapper for `Button` children —
+supports `className` and `layout`.
+
+`Cover` maps to `core/cover`. Supports `url` (theme-relative paths are
+resolved like `Image`), `dimRatio`, `minHeight`, `minHeightUnit`, plus the
+shared group props (`align`, `className`, `style`). Children compile as inner
+blocks (e.g. a `Heading`/`Paragraph` overlay).
+
+`Image` maps to `core/image`. Supports `src` (theme-relative paths are
+resolved against the theme root), `alt`, `width`, `height`, `scale`,
+`sizeSlug`, `linkDestination`, `linkUrl`, `className`, `align`, `style`, and
+spacing sugar.
+
+`Spacer` maps to `core/spacer`, a void element. Supports `height` and spacing
+sugar.
+
+`Details` maps to `core/details`. Optional `summary` string prop; children
+compile as inner blocks.
+
+`Html` maps to `core/html` and `Shortcode` maps to `core/shortcode` — both
+take a single raw text child, emitted verbatim as `innerHTML`.
+
+### Query loop
+
+`Query` maps to `core/query` (`queryId`, `query`, `layout` object props, plus
+children as inner blocks). `PostTemplate` maps to `core/post-template`
+(`style`, `layout`). `QueryPagination` maps to `core/query-pagination`
+(`layout`), wrapping void `QueryPaginationPrevious` /
+`QueryPaginationNext`. `QueryNoResults` maps to `core/query-no-results`
+(children as inner blocks). `QueryTitle` is void: `type`, `textAlign`,
+`fontSize`.
+
+Void post-context elements: `PostTitle` (`level`, `isLink`, `fontSize`),
+`PostDate` (`fontSize`), `PostContent` (`layout`), `PostFeaturedImage`
+(`isLink`), `PostExcerpt` (`moreText`, `excerptLength`).
 
 `List` maps to `core/list` and `ListItem` maps to `core/list-item`. `ListItem`
 accepts text children or `Link` inline elements. `Link` is an inline element
