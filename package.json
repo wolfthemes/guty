@@ -1,6 +1,6 @@
 {
   "name": "@csag/guty",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "description": "Compile simple TSX-like Gutenberg structures into WordPress block markup.",
   "type": "module",
   "bin": {
@@ -9,7 +9,8 @@
   "scripts": {
     "build": "tsc -p tsconfig.json",
     "dev": "npm run build && node build/cli.js build examples --out dist",
-    "test": "vitest run"
+    "test": "vitest run",
+    "prepublishOnly": "npm test && npm run build"
   },
   "files": [
     "build"
@@ -19,12 +20,12 @@
   },
   "devDependencies": {
     "@types/node": "^24.0.0",
-    "typescript": "^5.8.0",
     "vitest": "^3.2.4"
   },
   "dependencies": {
-    "@wordpress/block-serialization-default-parser": "^5.49.0",
-    "@wordpress/blocks": "^15.22.0",
-    "@wordpress/element": "^8.1.0"
+    "@wordpress/block-serialization-default-parser": "^6.3.0",
+    "@wordpress/blocks": "^17.3.0",
+    "@wordpress/element": "^10.3.0",
+    "typescript": "^5.9.3"
   }
 }
